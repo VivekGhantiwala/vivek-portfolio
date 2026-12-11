@@ -1,0 +1,23 @@
+:root {
+  --paper: #ECEEF1;
+  --surface: #F6F7F9;
+  --ink: #0E1013;
+  --ink-muted: #454A54;
+  --accent-light: #BA2612;
+
+  --dark: #0D0E10;
+  --dark-elev: #16181C;
+  --on-dark: #EEF0F3;
+  --on-dark-muted: #A6ACB8;
+  --accent-dark: #EE4A32;
+  --node-dead: #8C93A3;
+
+  --rule: rgba(14, 16, 19, 0.14);
+  --rule-strong: rgba(14, 16, 19, 0.28);
+  --rule-dark: rgba(238, 240, 243, 0.15);
+
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-body: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
