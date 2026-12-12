@@ -56,9 +56,9 @@ export function mountPretextBio(canvas: HTMLCanvasElement, text: string): () => 
   const bodyFamily =
     styles.getPropertyValue('--font-body').trim() || "'Schibsted Grotesk', system-ui, sans-serif";
   const font = `400 17px ${bodyFamily}`;
-  const inkColor = styles.getPropertyValue('--ink').trim() || '#0E1013';
-  const orbFill = styles.getPropertyValue('--dark').trim() || '#0D0E10';
-  const orbStroke = styles.getPropertyValue('--accent-light').trim() || '#BA2612';
+  const inkColor = styles.getPropertyValue('--ink-dark').trim() || '#0E1013';
+  const orbFill = styles.getPropertyValue('--obsidian').trim() || '#08090B';
+  const orbStroke = styles.getPropertyValue('--signal-on-light').trim() || '#B8250E';
 
   let disposed = false;
   let prepared: ReturnType<typeof prepareWithSegments> | null = null;

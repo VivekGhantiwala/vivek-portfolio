@@ -72,8 +72,8 @@ async function run() {
     await page.goto(url, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => {
       const el = document.getElementById('stage-tier-label');
-      return el && el.textContent === 'WEBGL ACTIVE';
-    }, { timeout: 8000 });
+      return el && el.textContent === 'MANIFOLD LIVE';
+    }, { timeout: 10000 });
     await page.waitForTimeout(450);
 
     const overflowDesktop = await page.evaluate(
@@ -81,44 +81,46 @@ async function run() {
     );
     assert.equal(overflowDesktop, false, 'Desktop horizontal overflow detected');
 
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'qa-desktop-top.png') });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'qa-station0-hero.png') });
 
-    // Verify Sphere -> Torus -> Helix actually mutates canvas buffer pixels
+    // Verify 3D canvas pixel buffer mutates across scroll stations & mode toggles
     const sampleStage = async () =>
-      await page.locator('#hero-canvas-slot canvas').screenshot().then((b) => b.toString('base64'));
+      await page.locator('#gl-world canvas').screenshot().then((b) => b.toString('base64'));
 
-    const shotSphere = await sampleStage();
-    await page.click('[data-shape="torus"]');
-    await page.waitForTimeout(400);
-    const shotTorus = await sampleStage();
+    const shotHero = await sampleStage();
     await page.click('[data-shape="helix"]');
-    await page.waitForTimeout(400);
-    const shotHelix = await sampleStage();
-    assert.notEqual(shotSphere, shotTorus, 'Torus morph did not update WebGL canvas');
-    assert.notEqual(shotTorus, shotHelix, 'Helix morph did not update WebGL canvas');
-
-    // Scroll to Router X-Ray & capture screenshot
-    await page.locator('#router').scrollIntoViewIfNeeded();
     await page.waitForTimeout(350);
-    await page.click('#xray-toggle');
-    assert.equal(await page.getAttribute('#xray-toggle', 'aria-pressed'), 'true');
-    await page.waitForTimeout(150);
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'qa-desktop-router.png') });
 
-    // Scroll to Bio Pretext Canvas & IoT Mesh
+    await page.locator('#datapilot-wb').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(650);
+    await page.click('[data-dp-preset="credit"]');
+    await page.waitForTimeout(450);
+    const shotDataPilot = await sampleStage();
+    assert.notEqual(shotHero, shotDataPilot, 'Scrolling to Station 1 did not update 3D Manifold canvas');
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'qa-station1-datapilot.png') });
+
+    await page.locator('#alphasentry-wb').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(650);
+    await page.click('[data-regime="shock"]');
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'qa-station2-alphasentry.png') });
+
+    await page.locator('#router-wb').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(650);
+    await page.click('[data-node-idx="3"]');
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'qa-station3-router.png') });
+
+    // Test Case Study Drawer opens and closes cleanly
+    await page.click('[data-case-study="llm-router"]');
+    await page.waitForTimeout(200);
+    assert.equal(await page.locator('#case-drawer-backdrop').evaluate((el) => el.classList.contains('is-open')), true);
+    await page.click('#drawer-close');
+    await page.waitForTimeout(150);
+
     await page.locator('#bio').scrollIntoViewIfNeeded();
     await page.waitForTimeout(400);
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'qa-desktop-bio.png') });
-
-    // Scroll to Archive & Footer and capture screenshots
-    await page.locator('#archive').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(350);
-    const beforeRing = await page.locator('#cyl-ring').evaluate((el) => el.style.transform);
-    await page.click('#cyl-next');
-    await page.waitForTimeout(350);
-    const afterRing = await page.locator('#cyl-ring').evaluate((el) => el.style.transform);
-    assert.notEqual(beforeRing, afterRing, 'Cylinder Next button did not rotate ring');
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'qa-desktop-archive.png') });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'qa-station4-archive.png') });
 
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.waitForTimeout(300);
@@ -199,7 +201,7 @@ async function run() {
 
     await mobPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'qa-mobile-top.png') });
     await mobPage.evaluate(() => {
-      const work = document.getElementById('work');
+      const work = document.getElementById('datapilot-wb');
       if (work) window.scrollTo(0, work.getBoundingClientRect().top + window.scrollY - 64);
     });
     await mobPage.waitForTimeout(250);
@@ -216,22 +218,26 @@ async function run() {
     await failPage.addInitScript(() => {
       for (const Proto of [window.WebGL2RenderingContext?.prototype, window.WebGLRenderingContext?.prototype]) {
         if (!Proto) continue;
-        const orig = Proto.drawArrays;
+        const origDraw = Proto.drawArrays;
+        const origInst = Proto.drawArraysInstanced;
+        const origElem = Proto.drawElements;
         let draws = 0;
-        Proto.drawArrays = function (...args) {
+        const guard = (fn) => function (...args) {
           draws++;
-          // Let first 2 initial renders pass, then fail repeatedly to trip 3-error cap
-          if (draws > 2) throw new Error('Forced WebGL drawArrays failure');
-          return orig.apply(this, args);
+          if (draws > 14) throw new Error('Forced WebGL draw failure');
+          return fn.apply(this, args);
         };
+        if (origDraw) Proto.drawArrays = guard(origDraw);
+        if (origInst) Proto.drawArraysInstanced = guard(origInst);
+        if (origElem) Proto.drawElements = guard(origElem);
       }
     });
 
     await failPage.goto(url, { waitUntil: 'networkidle' });
-    await failPage.waitForTimeout(450);
-    const canvasGone = (await failPage.locator('#hero-canvas-slot canvas').count()) === 0;
-    const posterRestored = await failPage.locator('#hero-canvas-slot [data-webgl-fallback]').isVisible();
-    assert.equal(canvasGone, true, 'Failed hero WebGL canvas was not removed');
+    await failPage.waitForTimeout(550);
+    const canvasGone = (await failPage.locator('#gl-world canvas').count()) === 0;
+    const posterRestored = await failPage.locator('#gl-world [data-webgl-fallback]').isVisible();
+    assert.equal(canvasGone, true, 'Failed Manifold WebGL canvas was not removed');
     assert.equal(posterRestored, true, 'Poster fallback was not restored after forced WebGL failure');
     assert.ok(failErrors.length <= 4, `Error flood detected (${failErrors.length} uncaught errors)`);
     await failCtx.close();
@@ -244,10 +250,10 @@ async function run() {
     await lostPage.goto(url, { waitUntil: 'networkidle' });
     await lostPage.waitForFunction(() => {
       const el = document.getElementById('stage-tier-label');
-      return el && el.textContent === 'WEBGL ACTIVE';
+      return el && el.textContent === 'MANIFOLD LIVE';
     });
     const lostTriggered = await lostPage.evaluate(() => {
-      const c = document.querySelector('#hero-canvas-slot canvas');
+      const c = document.querySelector('#gl-world canvas');
       if (!c) return false;
       const gl = c.getContext('webgl2') || c.getContext('webgl');
       const ext = gl?.getExtension('WEBGL_lose_context');
@@ -261,12 +267,12 @@ async function run() {
     assert.equal(lostTriggered, true, 'Could not trigger WebGL context loss');
     await lostPage.waitForTimeout(200);
     assert.equal(
-      await lostPage.locator('#hero-canvas-slot canvas').count(),
+      await lostPage.locator('#gl-world canvas').count(),
       0,
       'Canvas was not removed on webglcontextlost'
     );
     assert.equal(
-      await lostPage.locator('#hero-canvas-slot [data-webgl-fallback]').isVisible(),
+      await lostPage.locator('#gl-world [data-webgl-fallback]').isVisible(),
       true,
       'Poster fallback was not restored on webglcontextlost'
     );

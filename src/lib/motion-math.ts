@@ -26,7 +26,7 @@ export function shouldEnableHeavyWebGL(opts: {
   hasWebGL: boolean;
 }): boolean {
   if (!opts.hasWebGL || opts.reducedMotion) return false;
-  if (opts.width < 768 || opts.cores <= 2) return false;
+  if (opts.width < 1024 || opts.cores <= 2) return false;
   return true;
 }
 

@@ -19,18 +19,18 @@ export const PROJECTS: ProjectCaseStudy[] = [
     id: 'datapilot-ai',
     index: '01',
     title: 'DataPilot-AI',
-    subtitle: 'Local-First Tabular AutoML & SHAP Explainability',
+    subtitle: 'Local-First Python AutoML, Baseline Auditing & SHAP',
     roleType: 'primary-ai',
     visibleBadge: 'PUBLIC REPO · AI / ML',
-    stack: ['Python', 'scikit-learn', 'SHAP', 'AutoML', 'CLI + Web UI'],
+    stack: ['Python ≥3.11', 'scikit-learn', 'XGBoost', 'SHAP', 'LIME', 'CLI + Studio'],
     problem:
-      'Exploratory ML projects often stop at an opaque accuracy score without checking whether a simple baseline beats the model or explaining which features actually drive predictions.',
+      'Exploratory ML projects often stop at an opaque accuracy score without checking whether a DummyClassifier/Regressor naive baseline beats the model or explaining which features actually drive predictions.',
     approach:
-      'Built a unified Python library, CLI, and web UI that profiles CSV datasets, applies cleaning steps, benchmarks candidate estimators against a naive baseline, attaches SHAP attribution, and exports reproducible Python pipeline code.',
+      'Built a loopback-only (127.0.0.1) Python engine, CLI, and Studio UI that profiles CSV datasets, enforces row/cell-accounted preprocessing, benchmarks estimators against a naive baseline, attaches SHAP/LIME attributions, and exports standalone .py/.ipynb pipelines with zero datapilot imports.',
     implementedStatus:
-      'Implemented: automated profiling, cleaning, naive-baseline comparison, SHAP explanations, and exported pipeline generation in public GitHub repository.',
+      'Implemented: deterministic profiler, naive-baseline benchmarking, SHAP/LIME attribution, statsmodels time-series tools, and standalone pipeline export on GitHub.',
     tradeoff:
-      'Chose scikit-learn + SHAP locally over heavy cloud AutoML orchestration so sensitive datasets never leave the machine; next iteration would add stratified time-series split presets.',
+      'Capped interactive Studio AutoML runs at 10k rows locally over heavy cloud orchestration so sensitive datasets never leave the machine; next iteration adds stratified time-series split presets.',
     repoUrl: 'https://github.com/VivekGhantiwala/DataPilot-AI',
     repoLabel: 'GitHub · DataPilot-AI',
   },
@@ -38,37 +38,37 @@ export const PROJECTS: ProjectCaseStudy[] = [
     id: 'alphasentry',
     index: '02',
     title: 'AlphaSentry',
-    subtitle: 'Quantitative Market Research & Forecast Evaluation',
+    subtitle: 'Leakage-Aware Quantitative Research & Signal Room',
     roleType: 'primary-ai',
     visibleBadge: 'PUBLIC REPO · QUANT ML',
-    stack: ['Python', 'Time-Series', 'NSE Cash Study', 'Forecast Eval'],
+    stack: ['Python ≥3.11', 'FastAPI', 'React 19', 'lightweight-charts', 'pytest (832)'],
     problem:
-      'Market forecast experiments frequently leak future bars or present raw backtest equity curves without structured synthetic evaluation across market regimes.',
+      'Market forecast experiments frequently leak future bars or present raw backtest equity curves without purging validation gaps or testing honestly against prior-return baselines.',
     approach:
-      'Structured a market research workspace pairing daily market charts with synthetic forecast evaluation harnesses and a dedicated local NSE cash study pipeline.',
+      'Architected Signal Room separating deterministic synthetic fixtures, frozen Prediction records, and bounded live data using expanding-window purged walk-forward folds (1-session purge gap), European options Greeks, and TradingView charts.',
     implementedStatus:
-      'Implemented: daily chart tooling, synthetic forecast evaluation framework, and local NSE cash study scripts on GitHub.',
+      'Implemented: FastAPI + React 19 workspace, purged walk-forward evaluation (honestly scoring 0.00pp over baseline on synthetic random walks), and 832 Python + 113 frontend tests on GitHub.',
     tradeoff:
-      'Prioritized fast local cash-market research scripts over real-time tick ingestion; adding walk-forward slippage modeling would tighten execution realism.',
+      'Prioritized fast local cash-market research scripts and strict anti-leakage hygiene over real-time tick ingestion; adding walk-forward slippage modeling would tighten execution realism.',
     repoUrl: 'https://github.com/VivekGhantiwala/AlphaSentry',
     repoLabel: 'GitHub · AlphaSentry',
   },
   {
     id: 'llm-router',
     index: '03',
-    title: 'llm-router',
-    subtitle: 'Unified Multi-Provider Localhost LLM Gateway',
+    title: 'Local Inference Gateway Stack',
+    subtitle: 'puter-gateway · routix-proxy · nim-proxy Local Routers',
     roleType: 'primary-ai',
-    visibleBadge: 'LOCAL · UNRELEASED',
-    stack: ['Node / TypeScript', 'HTTP Proxy', 'Health Probing', 'OpenAI-Compat'],
+    visibleBadge: 'LOCAL · IN PROGRESS',
+    stack: ['FastAPI', 'httpx', 'LiteLLM', 'SSE Streaming', '429 Key Cooldowns'],
     problem:
-      'Free and tiered LLM API providers drop silently or rate-limit mid-session, forcing manual endpoint and API-key swaps across coding and agent workflows.',
+      'Free and tiered LLM API providers drop silently, return non-streaming JSON, inject incompatible schema keys (reasoning_content), or hit 429 rate limits mid-workflow.',
     approach:
-      'Designed a unified localhost OpenAI-compatible router that runs periodic health probes across configured providers, tracks live/dead model availability, and routes requests strictly to healthy upstreams.',
+      'Built local OpenAI-compatible loopback proxies (puter-gateway SSE synthesis, routix-proxy payload normalization, nim-proxy thread-safe 5-key rotation with 429 cooldowns) and am unifying them under a single health-probing gateway.',
     implementedStatus:
-      'In-progress local system: core provider dashboard, health probing, and alive-only routing; circuit-breaker backoff tuning and public release are planned.',
+      'Implemented locally as standalone Python/FastAPI & LiteLLM proxies; unified health-probe router dashboard is in active local development.',
     tradeoff:
-      'Keeping routing state in-memory minimizes local proxy latency (<1ms overhead) at the cost of resetting provider health history on process restart.',
+      'Keeping routing and cooldown state in-memory minimizes localhost overhead (<1ms) at the cost of resetting provider health history on restart.',
     repoUrl: null,
     repoLabel: 'Local System (In Progress)',
   },
